@@ -8,7 +8,7 @@ def sorted_findings(findings):
     return sorted(findings, key=lambda f: (SEV_ORDER.get(f["severity"], 9), f["plugin"]))
 
 
-def render_markdown(scan, findings) -> str:
+def render_markdown(scan, findings, ai_analysis=None) -> str:
     lines = [
         f"# Security scan rapport — {scan['target_url']}",
         "",
@@ -41,6 +41,8 @@ def render_markdown(scan, findings) -> str:
         if f["evidence"]:
             lines.append(f"- **Evidence:** {f['evidence']}")
         lines += [f"- **Remediation:** {f['remediation']}", ""]
+    if ai_analysis:
+        lines += ["## AI-analyse", "", ai_analysis, ""]
     return "\n".join(lines)
 
 
@@ -56,7 +58,7 @@ code{background:#f4f4f4;padding:.1rem .3rem;border-radius:3px}
 """
 
 
-def render_html(scan, findings) -> str:
+def render_html(scan, findings, ai_analysis=None) -> str:
     e = html.escape
     rows = []
     for f in sorted_findings(findings):
@@ -76,6 +78,12 @@ def render_html(scan, findings) -> str:
     summary = " ".join(
         f"<span class='sev-{sev}' style='padding:.1rem .4rem'>{sev}: {counts.get(sev, 0)}</span>"
         for sev in ("Kritiek", "Hoog", "Middel", "Laag", "Info"))
+    ai_section = ""
+    if ai_analysis:
+        ai_section = (
+            "<h2>AI-analyse</h2><pre style='white-space:pre-wrap;background:#f4f4f4;"
+            f"padding:1rem;border-radius:4px'>{e(ai_analysis)}</pre>"
+        )
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 <title>Scan rapport {scan['id']} - {e(scan['target_url'])}</title><style>{CSS}</style></head><body>
 <h1>Security scan rapport</h1>
@@ -86,4 +94,5 @@ def render_html(scan, findings) -> str:
 <p>{summary}</p>
 <table><tr><th>Ernst</th><th>Finding</th><th>URL</th><th>Parameter</th><th>Evidence</th><th>Remediation</th></tr>
 {''.join(rows)}
-</table></body></html>"""
+</table>
+{ai_section}</body></html>"""

@@ -53,7 +53,26 @@ docker compose up --build
 | `GET /api/scans` | Lijst van scans van de ingelogde gebruiker |
 | `GET /api/scans/{id}` | Scan-status en metadata |
 | `GET /api/scans/{id}/findings` | Findings gesorteerd op ernst |
-| `GET /api/scans/{id}/report?format=md\|html` | Exporteerbaar rapport |
+| `GET /api/scans/{id}/report?format=md\|html` | Exporteerbaar rapport (incl. AI-analyse indien beschikbaar) |
+| `POST /api/scans/{id}/ai-analysis` | Genereer AI-analyse van de findings (vereist `AI_API_KEY`) |
+| `GET /api/scans/{id}/ai-analysis` | Opgeslagen AI-analyse opvragen |
+
+### AI-analyse (optioneel)
+
+Met een LLM-koppeling kan de scanner de findings automatisch laten samenvatten en
+prioriteren in een Nederlandstalig rapport (managementsamenvatting, top-3
+prioriteiten, ernst-overzicht). Zet hiervoor omgevingsvariabelen:
+
+```bash
+AI_API_KEY=...                                    # verplicht om de functie in te schakelen
+AI_API_URL=https://api.mistral.ai/v1/chat/completions  # default: Mistral (OpenAI-compatible)
+AI_MODEL=mistral-small-latest                      # default model
+```
+
+Zonder `AI_API_KEY` is de AI-functie uitgeschakeld (`POST .../ai-analysis` geeft
+`503`). De analyse wordt opgeslagen bij de scan, verschijnt op de scan-detailpagina
+en in de Markdown/HTML-rapporten. De LLM ontvangt alleen de findings van de eigen
+scan (geen ruwe response bodies).
 
 Authenticatie: sessie-cookie na `POST /register` / `POST /login` (UI) — rapporten
 en scans zijn afgeschermd per gebruiker.
