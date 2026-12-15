@@ -10,6 +10,25 @@ code{background:#f4f4f4;padding:.1rem .3rem}</style></head>
 <p>Status: <strong>{{ scan.status }}</strong> &middot; Pagina's gecrawld: {{ scan.pages_crawled }} &middot;
 Rate limit: {{ scan.rate_limit }} req/s{% if scan.error %} &middot; <span style="color:#b00">{{ scan.error }}</span>{% endif %}</p>
 <p>Rapport: <a href="/api/scans/{{ scan.id }}/report?format=md">Markdown</a> &middot; <a href="/api/scans/{{ scan.id }}/report?format=html">HTML</a></p>
+<h2>AI-analyse</h2>
+{% if ai_enabled %}
+<button id="ai-btn" onclick="runAi()">Genereer AI-analyse</button>
+<div id="ai-result"></div>
+<script>
+async function runAi() {
+  const btn = document.getElementById('ai-btn');
+  btn.disabled = true; btn.textContent = 'Analyseren...';
+  const r = await fetch('/api/scans/{{ scan.id }}/ai-analysis', {method: 'POST'});
+  const d = await r.json();
+  const el = document.getElementById('ai-result');
+  if (r.ok) { el.innerHTML = '<pre style="white-space:pre-wrap;background:#f4f4f4;padding:1rem;border-radius:4px">' + d.analysis + '</pre>'; }
+  else { el.innerHTML = '<p style="color:#b00">' + (d.detail || 'Mislukt') + '</p>'; btn.disabled = false; btn.textContent = 'Opnieuw proberen'; }
+}
+</script>
+{% if scan.ai_analysis %}<pre style="white-space:pre-wrap;background:#f4f4f4;padding:1rem;border-radius:4px">{{ scan.ai_analysis }}</pre>{% endif %}
+{% else %}
+<p><em>AI-analyse is uitgeschakeld (stel AI_API_KEY in).</em></p>
+{% endif %}
 <p class="disclaimer">{{ disclaimer }}</p>
 <h2>Findings ({{ findings|length }})</h2>
 <table><tr><th>Ernst</th><th>Finding</th><th>URL</th><th>Parameter</th><th>Evidence</th><th>Remediation</th></tr>

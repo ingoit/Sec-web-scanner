@@ -61,6 +61,9 @@ def get_conn():
 def init_db():
     with _lock, get_conn() as conn:
         conn.executescript(SCHEMA)
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(scans)").fetchall()}
+        if "ai_analysis" not in cols:
+            conn.execute("ALTER TABLE scans ADD COLUMN ai_analysis TEXT")
 
 
 def query(sql, params=(), one=False):

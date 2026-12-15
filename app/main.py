@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from . import auth, config, database
+from . import ai, auth, config, database
 from .reporting import render_html, render_markdown, sorted_findings
 from .worker import enqueue_scan, start_worker
 
@@ -129,7 +129,8 @@ async def scan_detail(request: Request, scan_id: int):
         return HTMLResponse("Scan niet gevonden", status_code=404)
     findings = database.query("SELECT * FROM findings WHERE scan_id = ?", (scan_id,))
     return env.get_template("scan_detail.html").render(
-        user=user, scan=scan, findings=sorted_findings(findings), disclaimer=config.DISCLAIMER)
+        user=user, scan=scan, findings=sorted_findings(findings),
+        ai_enabled=ai.ai_enabled(), disclaimer=config.DISCLAIMER)
 
 
 # ---------- API ----------
@@ -195,6 +196,37 @@ async def get_findings(request: Request, scan_id: int):
     return JSONResponse([dict(f) for f in sorted_findings(findings)])
 
 
+@app.post("/api/scans/{scan_id}/ai-analysis")
+async def create_ai_analysis(request: Request, scan_id: int):
+    user = require_user(request)
+    if not user:
+        return deny(request)
+    scan = database.query("SELECT * FROM scans WHERE id = ? AND user_id = ?", (scan_id, user["id"]), one=True)
+    if not scan:
+        return JSONResponse({"detail": "Niet gevonden"}, status_code=404)
+    if not ai.ai_enabled():
+        return JSONResponse({"detail": "AI-analyse is uitgeschakeld: stel AI_API_KEY in."}, status_code=503)
+    try:
+        analysis = await ai.analyze_scan(scan_id)
+    except Exception as exc:
+        return JSONResponse({"detail": f"AI-analyse mislukt: {exc}"}, status_code=502)
+    return JSONResponse({"scan_id": scan_id, "analysis": analysis})
+
+
+@app.get("/api/scans/{scan_id}/ai-analysis")
+async def get_ai_analysis(request: Request, scan_id: int):
+    user = require_user(request)
+    if not user:
+        return deny(request)
+    scan = database.query("SELECT id FROM scans WHERE id = ? AND user_id = ?", (scan_id, user["id"]), one=True)
+    if not scan:
+        return JSONResponse({"detail": "Niet gevonden"}, status_code=404)
+    analysis = ai.get_analysis(scan_id)
+    if analysis is None:
+        return JSONResponse({"detail": "Nog geen AI-analyse beschikbaar."}, status_code=404)
+    return JSONResponse({"scan_id": scan_id, "analysis": analysis})
+
+
 @app.get("/api/scans/{scan_id}/report")
 async def get_report(request: Request, scan_id: int, format: str = "md"):
     user = require_user(request)
@@ -204,7 +236,8 @@ async def get_report(request: Request, scan_id: int, format: str = "md"):
     if not scan:
         return JSONResponse({"detail": "Niet gevonden"}, status_code=404)
     findings = database.query("SELECT * FROM findings WHERE scan_id = ?", (scan_id,))
+    analysis = ai.get_analysis(scan_id)
     if format == "html":
-        return HTMLResponse(render_html(scan, findings))
-    return Response(render_markdown(scan, findings), media_type="text/markdown",
+        return HTMLResponse(render_html(scan, findings, ai_analysis=analysis))
+    return Response(render_markdown(scan, findings, ai_analysis=analysis), media_type="text/markdown",
                     headers={"Content-Disposition": f"attachment; filename=scan-{scan_id}-report.md"})

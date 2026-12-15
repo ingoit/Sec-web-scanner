@@ -20,3 +20,9 @@ DISCLAIMER = (
     "Alleen te gebruiken op systemen waarvoor je schriftelijke toestemming hebt. "
     "Misbruik van deze tool is strafbaar."
 )
+
+# AI-analyse (optioneel). Zonder AI_API_KEY is de functie uitgeschakeld.
+AI_API_KEY = os.environ.get("AI_API_KEY", "")
+AI_API_URL = os.environ.get("AI_API_URL", "https://api.mistral.ai/v1/chat/completions")
+AI_MODEL = os.environ.get("AI_MODEL", "mistral-small-latest")
+AI_TIMEOUT = float(os.environ.get("AI_TIMEOUT", "60"))
