@@ -237,6 +237,12 @@ async def get_report(request: Request, scan_id: int, format: str = "md"):
         return JSONResponse({"detail": "Niet gevonden"}, status_code=404)
     findings = database.query("SELECT * FROM findings WHERE scan_id = ?", (scan_id,))
     analysis = ai.get_analysis(scan_id)
+    if format == "json":
+        return JSONResponse({
+            "scan": dict(scan),
+            "findings": [dict(f) for f in sorted_findings(findings)],
+            "ai_analysis": analysis,
+        })
     if format == "html":
         return HTMLResponse(render_html(scan, findings, ai_analysis=analysis))
     return Response(render_markdown(scan, findings, ai_analysis=analysis), media_type="text/markdown",

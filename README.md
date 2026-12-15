@@ -53,7 +53,7 @@ docker compose up --build
 | `GET /api/scans` | Lijst van scans van de ingelogde gebruiker |
 | `GET /api/scans/{id}` | Scan-status en metadata |
 | `GET /api/scans/{id}/findings` | Findings gesorteerd op ernst |
-| `GET /api/scans/{id}/report?format=md\|html` | Exporteerbaar rapport (incl. AI-analyse indien beschikbaar) |
+| `GET /api/scans/{id}/report?format=md\|html\|json` | Exporteerbaar rapport (incl. AI-analyse indien beschikbaar); `json` geeft alle data (scan + findings + AI-analyse) om te kopiëren |
 | `POST /api/scans/{id}/ai-analysis` | Genereer AI-analyse van de findings (vereist `AI_API_KEY`) |
 | `GET /api/scans/{id}/ai-analysis` | Opgeslagen AI-analyse opvragen |
 

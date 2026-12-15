@@ -9,7 +9,19 @@ code{background:#f4f4f4;padding:.1rem .3rem}</style></head>
 <h1>Scan #{{ scan.id }} — {{ scan.target_url }}</h1>
 <p>Status: <strong>{{ scan.status }}</strong> &middot; Pagina's gecrawld: {{ scan.pages_crawled }} &middot;
 Rate limit: {{ scan.rate_limit }} req/s{% if scan.error %} &middot; <span style="color:#b00">{{ scan.error }}</span>{% endif %}</p>
-<p>Rapport: <a href="/api/scans/{{ scan.id }}/report?format=md">Markdown</a> &middot; <a href="/api/scans/{{ scan.id }}/report?format=html">HTML</a></p>
+<p>Rapport: <a href="/api/scans/{{ scan.id }}/report?format=md">Markdown</a> &middot; <a href="/api/scans/{{ scan.id }}/report?format=html">HTML</a> &middot; <a href="/api/scans/{{ scan.id }}/report?format=json">JSON</a> &middot; <button id="copy-btn" onclick="copyJson()">Kopieer JSON</button> <span id="copy-status"></span></p>
+<script>
+async function copyJson() {
+  const r = await fetch('/api/scans/{{ scan.id }}/report?format=json');
+  const txt = JSON.stringify(await r.json(), null, 2);
+  try {
+    await navigator.clipboard.writeText(txt);
+    document.getElementById('copy-status').textContent = 'Gekopieerd!';
+  } catch (e) {
+    document.getElementById('copy-status').textContent = 'Kopiëren mislukt, gebruik de JSON-link.';
+  }
+}
+</script>
 <h2>AI-analyse</h2>
 {% if ai_enabled %}
 <button id="ai-btn" onclick="runAi()">Genereer AI-analyse</button>
