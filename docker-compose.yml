@@ -7,8 +7,9 @@ services:
       # Zet op true ALLEEN voor lokale testdoelen (bv. de meegeleverde test_target)
       - ALLOW_PRIVATE_TARGETS=false
       - DEFAULT_RATE_LIMIT=5
+      - SCANNER_DB=/app/data/scanner.db
     volumes:
-      - scanner-data:/app/scanner.db
+      - scanner-data:/app/data
     restart: unless-stopped
 
   # Optioneel: expres kwetbaar demo-doelwit voor een voorbeeldscan
