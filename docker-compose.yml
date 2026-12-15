@@ -1,0 +1,22 @@
+services:
+  scanner:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Zet op true ALLEEN voor lokale testdoelen (bv. de meegeleverde test_target)
+      - ALLOW_PRIVATE_TARGETS=false
+      - DEFAULT_RATE_LIMIT=5
+    volumes:
+      - scanner-data:/app/scanner.db
+    restart: unless-stopped
+
+  # Optioneel: expres kwetbaar demo-doelwit voor een voorbeeldscan
+  test-target:
+    build: .
+    command: ["python", "-m", "test_target.app"]
+    ports:
+      - "8899:8899"
+
+volumes:
+  scanner-data:

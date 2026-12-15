@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Scan #{{ scan.id }} - Sec-web-scanner</title>
+<style>body{font-family:sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:.4rem .6rem;text-align:left;vertical-align:top}
+.sev-Kritiek{background:#f8d7da;font-weight:bold}.sev-Hoog{background:#fde2c8}.sev-Middel{background:#fff3cd}
+.sev-Laag{background:#e2f0d9}.sev-Info{background:#d1ecf1}
+.disclaimer{background:#fff3cd;border:1px solid #e0a800;padding:.6rem;border-radius:4px;font-size:.85rem}
+code{background:#f4f4f4;padding:.1rem .3rem}</style></head>
+<body><p><a href="/dashboard">&larr; Dashboard</a></p>
+<h1>Scan #{{ scan.id }} — {{ scan.target_url }}</h1>
+<p>Status: <strong>{{ scan.status }}</strong> &middot; Pagina's gecrawld: {{ scan.pages_crawled }} &middot;
+Rate limit: {{ scan.rate_limit }} req/s{% if scan.error %} &middot; <span style="color:#b00">{{ scan.error }}</span>{% endif %}</p>
+<p>Rapport: <a href="/api/scans/{{ scan.id }}/report?format=md">Markdown</a> &middot; <a href="/api/scans/{{ scan.id }}/report?format=html">HTML</a></p>
+<p class="disclaimer">{{ disclaimer }}</p>
+<h2>Findings ({{ findings|length }})</h2>
+<table><tr><th>Ernst</th><th>Finding</th><th>URL</th><th>Parameter</th><th>Evidence</th><th>Remediation</th></tr>
+{% for f in findings %}
+<tr><td class="sev-{{ f.severity }}">{{ f.severity }}</td>
+<td>{{ f.title }}<br><small>{{ f.plugin }}</small></td>
+<td><code>{{ f.url }}</code></td><td>{{ f.parameter or '-' }}</td>
+<td>{{ f.evidence or '-' }}</td><td>{{ f.remediation }}</td></tr>
+{% endfor %}</table></body></html>
